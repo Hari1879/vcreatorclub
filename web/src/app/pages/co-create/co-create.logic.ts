@@ -320,12 +320,12 @@ export function totalPieces(counts: Record<string, number | null>): number {
 }
 
 // Form option values -> API enum values (api/src/co-create/constants.ts). The form keeps its own values so saved drafts stay valid.
-const API_COVERS: Record<string, string> = { video_editing: 'editing', crew_fees: 'crew' };
-const API_DURATION: Record<string, string> = { '1_3_days': 'd1_3', '4_7_days': 'd4_7', '8_14_days': 'd8_14', '15_plus_days': 'd15_plus' };
-const API_CONTENT: Record<string, string> = {
+export const API_COVERS: Record<string, string> = { video_editing: 'editing', crew_fees: 'crew' };
+export const API_DURATION: Record<string, string> = { '1_3_days': 'd1_3', '4_7_days': 'd4_7', '8_14_days': 'd8_14', '15_plus_days': 'd15_plus' };
+export const API_CONTENT: Record<string, string> = {
   instagram_reel: 'ig_reel', instagram_post: 'ig_post', instagram_stories: 'ig_stories', youtube_long: 'yt_long', youtube_short: 'yt_short',
 };
-const API_REVIEW_DAYS: Record<number, string> = { 1: 'd1', 2: 'd2', 3: 'd3', 5: 'd5_plus' };
+export const API_REVIEW_DAYS: Record<number, string> = { 1: 'd1', 2: 'd2', 3: 'd3', 5: 'd5_plus' };
 const mapVal = (m: Record<string, string>, v: string) => m[v] ?? v;
 const yesNo = (v: string | undefined) => (v === 'yes' ? true : v === 'no' ? false : undefined);
 

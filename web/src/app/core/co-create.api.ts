@@ -12,6 +12,7 @@ import {
   UploadKind,
   UploadResult,
 } from './co-create.models';
+import { DECISION_TO_API, detailFromApi, listFromApi, mineFromApi, statusToApi, summaryFromApi } from './co-create.adapter';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -31,7 +32,8 @@ export class CoCreateApi {
   // creator
   terms = (supportType: string) =>
     firstValueFrom(this.http.get<TermsResponse>(`${this.base}/co-create/terms`, { params: this.params({ supportType }) }));
-  mine = () => firstValueFrom(this.http.get<MyCoCreateRequest[]>(`${this.base}/co-create/requests/mine`));
+  mine = (): Promise<MyCoCreateRequest[]> =>
+    firstValueFrom(this.http.get<any[]>(`${this.base}/co-create/requests/mine`)).then(mineFromApi);
   submit = (payload: unknown, idempotencyKey: string) =>
     firstValueFrom(
       this.http.post<{ id?: string; status?: string }>(`${this.base}/co-create/requests`, payload, {
@@ -53,19 +55,22 @@ export class CoCreateApi {
     );
   }
 
-  // admin
-  summary = () => firstValueFrom(this.http.get<{ pending: number }>(`${this.base}/admin/co-create/summary`));
-  adminList = (q: CoCreateListQuery) =>
+  // admin — responses go through co-create.adapter (API enums/layout -> UI shapes)
+  summary = () => firstValueFrom(this.http.get<any>(`${this.base}/admin/co-create/summary`)).then(summaryFromApi);
+  adminList = ({ search, status, ...rest }: CoCreateListQuery): Promise<CoCreateListPage> =>
     firstValueFrom(
-      this.http.get<CoCreateListPage>(`${this.base}/admin/co-create/requests`, {
-        params: this.params({ ...q }),
+      this.http.get<any>(`${this.base}/admin/co-create/requests`, {
+        params: this.params({ ...rest, q: search, status: statusToApi(status) }),
       }),
-    );
-  adminGet = (id: string) => firstValueFrom(this.http.get<CoCreateDetail>(`${this.base}/admin/co-create/requests/${id}`));
+    ).then(listFromApi);
+  adminGet = (id: string): Promise<CoCreateDetail> =>
+    firstValueFrom(this.http.get<any>(`${this.base}/admin/co-create/requests/${id}`)).then(detailFromApi);
   decide = (id: string, decision: CoCreateDecision, note: string) =>
-    firstValueFrom(this.http.post<unknown>(`${this.base}/admin/co-create/requests/${id}/decision`, { decision, note }));
+    firstValueFrom(
+      this.http.post<unknown>(`${this.base}/admin/co-create/requests/${id}/decision`, { decision: DECISION_TO_API[decision], note: note || undefined }),
+    );
   fileUrl = (id: string, fileId: string) =>
-    firstValueFrom(this.http.get<{ url: string }>(`${this.base}/admin/co-create/requests/${id}/files/${fileId}/url`));
+    firstValueFrom(this.http.get<{ url: string }>(`${this.base}/admin/co-create/requests/${id}/files/${fileId}`));
   revealAccount = (id: string) =>
     firstValueFrom(this.http.post<{ accountNumber: string }>(`${this.base}/admin/co-create/requests/${id}/reveal-account`, {}));
 }
